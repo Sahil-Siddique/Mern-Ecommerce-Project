@@ -1,0 +1,161 @@
+import React, {useEffect, useState} from 'react'
+import '../pageStyles/ProductDetails.css'
+import Navbar from '../components/Navbar.jsx'
+import PageTitle from '../components/PageTitle.jsx'
+import Footer from '../components/Footer.jsx'
+import Rating from '../components/Rating.jsx'
+import {useDispatch, useSelector} from 'react-redux'
+import { useParams } from 'react-router-dom'
+import { getProductDeatails, removeErrors} from '../features/products/productSlice.js'
+import { toast } from 'react-toastify';
+import Loader from '../components/Loader.jsx'
+import { addItemToCart, removeMessage } from '../features/cart/cartSlice.js'
+
+function ProductDetails() {
+  const [userRating, setUserRating] = useState(0);
+  const [quantity, setQuantity] = useState(1);
+  const {loading, error, product} = useSelector((state)=>state.product);
+  const {loading: cartLoading, error: cartError, success, message, cartItems}= useSelector((state)=>state.cart);
+  console.log(cartItems)
+  const dispatch = useDispatch()
+  const {id} = useParams()
+
+  useEffect(() => {
+    if(id){
+    dispatch(getProductDeatails(id));
+    }
+    return () => {
+      dispatch(removeErrors())
+    }
+  }, [dispatch, id]);
+
+  useEffect(() => {
+    if(error){
+      toast.error(error.message, {position: "top-center", autoClose: 3000});
+      dispatch(removeErrors())
+    }
+    if(cartError){
+      toast.error(cartError.message, {position: "top-center", autoClose: 3000});
+    }
+  },[error, cartError, dispatch])
+
+  useEffect(() => {
+    if(success){
+      toast.success(message, {position: "top-center", autoClose: 3000});
+      dispatch(removeMessage())
+    }
+  },[dispatch, success, message])
+
+  
+  if(loading){
+    return(
+      <>
+      <Navbar/>
+      <Loader />
+      <Footer />
+      </>
+    )
+  } 
+  if(error || !product){
+    return(
+      <>
+      <Navbar/>
+      <h1>Product not found</h1>
+      <Footer />
+      </>
+    )
+  } 
+  const handleRatingChange = (newRating) => {
+    setUserRating(newRating)
+  }
+  const decreaseQuantity = () => {
+    if(quantity > 1){
+      setQuantity(quantity - 1)
+    }
+    else{
+      toast.error("Quantity cannot be less than 1", {position: "top-center", autoClose: 3000});
+      dispatch(removeErrors())
+    }
+  }
+
+  const increaseQuantity = () => {
+    if(quantity < product.stock){
+      setQuantity(quantity + 1)
+    }
+    else{
+      toast.error("Cannot exceed available stock", {position: "top-center", autoClose: 3000});
+      dispatch(removeErrors())
+    }
+  } 
+
+  const addToCart = () => {
+    dispatch(addItemToCart({id, quantity}))
+  }
+  
+  return (
+    <>
+      <PageTitle title={`${product.name} - Details`}/>
+      <Navbar />
+      <div className="product-details-container">
+        <div className="product-detail-container">
+          <div className="product-image-container">
+            <img src={product.image[0].url.replace('./', '/')} alt="Product title" className='product-detail-image' />
+          </div>
+          <div className="product-info">
+            <h2>Product Name</h2>
+            <p className="product-description">{product.description}</p>
+            <p className="product-price">Price: {product.price}/-</p>
+            <div className="product-rating">
+              <Rating value={product.ratings} disable={true}/>
+              <span className="productCardSpan">({product.numOfReviews} {product.numOfReviews > 1 ? 'Reveiws' : 'Reveiw'}) </span>
+            </div>
+
+            <div className="stock-status">
+              <span className={product.stock > 0 ? 'in-stock' : 'out-of-stock'}>
+                {product.stock > 0 ? `In Stock(${product.stock} available)`: 'Out of Stock'}
+              </span>
+            </div>
+
+            {(product.stock > 0) && (<>
+              <div className="quantity-controls">
+                <span className="quantity-label">Quantity:</span>
+                <button className="quantity-button" onClick={decreaseQuantity} >-</button>
+                <input type="text" value={quantity} className="quantity-value" readOnly/>
+                <button className="quantity-button" onClick={increaseQuantity} >+</button>
+              </div>
+
+              <button className="add-to-cart-btn" onClick={addToCart} disabled={cartLoading} >{cartLoading ? "Adding..." : "Add to Cart"}</button> 
+            </>)}
+            <form className="review-form">
+              <h3>Write a Review</h3>
+              <Rating value={0} onRatingChange={handleRatingChange} disable={false}/>
+              <textarea className="review-input" placeholder="Write your review here"></textarea>
+              <button className="submit-review-btn">Submit Review</button>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <div className="reviews-container">
+        <h3>Customer Reviews</h3>
+        {product.reviews && product.reviews.length > 0 
+        ? (<div className="review-section">            
+            {product.reviews.map((review, index) => (
+              <div className="review-item" key={index}>
+              <div className="review-header">
+                <Rating value={review.rating} disable={true}/>
+              </div>
+              <p className="review-comment">{review.comment}</p>
+              <p className="review-name">By: {review.name}</p>
+            </div>
+            ))}
+          </div>) 
+        : (<p className='no-reviews'>No reviews yet. Be the first to review this product</p>)
+        }
+      </div>
+      <Footer />
+    </>
+  )
+}
+
+export default ProductDetails
