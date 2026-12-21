@@ -4,11 +4,12 @@ import { verifyUserAuth, roleBasedAccess } from "../middleware/userAuth.js";
 
 const router = express.Router();
 
-router.route("/order/new").post(verifyUserAuth, createNewOrder)
+router.route("/new/order").post(verifyUserAuth, createNewOrder)
 router.get("/orders/user", verifyUserAuth, getMyOrders)
+router.get("/order/:id", verifyUserAuth, getSingleOrder)
 router.route("/admin/order/:id")
-.get(verifyUserAuth, roleBasedAccess("admin"), getSingleOrder)
 .put(verifyUserAuth, roleBasedAccess("admin"), updateOrderStatus)
 .delete(verifyUserAuth, roleBasedAccess("admin"), deleteOrder)
 router.get("/admin/orders", verifyUserAuth, roleBasedAccess("admin"), getAdminOrders)
+
 export default router;

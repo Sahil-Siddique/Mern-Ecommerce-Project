@@ -54,7 +54,8 @@ function App() {
         <Route path="/order/confirm"  element={<ProtectedRoute element={<OrderConfirm />} />} />
         <Route path="/process/payment"  element={<ProtectedRoute element={<Payment />} />} />
         <Route path="/paymentSuccess"  element={<ProtectedRoute element={<PaymentSuccess />} />} />
-        
+        <Route path="/orders/user"  element={<ProtectedRoute element={<MyOrders />} />} />
+        <Route path="/order/:orderId"  element={<ProtectedRoute element={<OrderDetails />} />} />
 
       </Routes>
       {isAuthenticated && <UserDashboard user={user} />}

@@ -10,7 +10,7 @@ export const createNewOrder = handleAsyncError(async (req, res, next) => {
     shippingInfo,
     orderItems,
     paymentInfo,
-    itemsPrice,
+    subtotalPrice,
     taxPrice,
     shippingPrice,
     totalPrice,
@@ -20,7 +20,7 @@ export const createNewOrder = handleAsyncError(async (req, res, next) => {
     shippingInfo,
     orderItems,
     paymentInfo,
-    itemsPrice,
+    subtotalPrice,
     taxPrice,
     shippingPrice,
     totalPrice,
@@ -59,7 +59,7 @@ export const getSingleOrder = handleAsyncError(async (req, res, next) => {
   }
   res.status(200).json({
     success: true,
-    order,
+    order
   });
 })
 

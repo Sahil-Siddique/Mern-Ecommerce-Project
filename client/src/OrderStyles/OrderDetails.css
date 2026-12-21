@@ -85,7 +85,7 @@
   background: rgba(40, 167, 69, 0.2);
 }
 
-.pay-tag.not-paid {
+.pay-tag.unPaid {
   color: #dc3545;
   background: rgba(220, 53, 69, 0.2);
 }
