@@ -50,6 +50,11 @@ const cartSlice = createSlice({
     saveShippingInfo: (state, action) => {
       state.shippingInfo = action.payload;
       localStorage.setItem("shippingInfo", JSON.stringify(state.shippingInfo));
+    },
+    clearCart: (state) => {
+      state.cartItems = [],
+      localStorage.removeItem('cartItems')
+      localStorage.removeItem('shippingInfo')
     }
   },
   extraReducers: (builder) => {
@@ -81,5 +86,5 @@ const cartSlice = createSlice({
   },
 });
 
-export const { removeErrors, removeMessage, removeItemFromCart, saveShippingInfo } = cartSlice.actions;
+export const { removeErrors, removeMessage, removeItemFromCart, saveShippingInfo, clearCart } = cartSlice.actions;
 export default cartSlice.reducer;

@@ -18,6 +18,9 @@ import Cart from './cart/Cart.jsx'
 import Shipping from './cart/Shipping.jsx'
 import OrderConfirm from './cart/OrderConfirm.jsx'
 import Payment from './cart/Payment.jsx'
+import PaymentSuccess from './cart/PaymentSuccess.jsx'
+import MyOrders from './Orders/MyOrders.jsx'
+import OrderDetails from './Orders/OrderDetails.jsx'
 
 function App() {
   const {isAuthenticated, user} = useSelector((state) => state.user);
@@ -50,6 +53,9 @@ function App() {
         <Route path="/shipping"  element={<ProtectedRoute element={<Shipping />} />} />
         <Route path="/order/confirm"  element={<ProtectedRoute element={<OrderConfirm />} />} />
         <Route path="/process/payment"  element={<ProtectedRoute element={<Payment />} />} />
+        <Route path="/paymentSuccess"  element={<ProtectedRoute element={<PaymentSuccess />} />} />
+        
+
       </Routes>
       {isAuthenticated && <UserDashboard user={user} />}
     </Router>

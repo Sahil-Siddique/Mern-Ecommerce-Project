@@ -3,6 +3,7 @@ import dotenv from "dotenv";
 import app from "./app.js";
 import { connectDB } from "./db.js";
 import {v2 as cloudinary} from 'cloudinary'
+import Razorpay from "razorpay";
 
 dotenv.config();
 connectDB();
@@ -17,6 +18,11 @@ process.on("uncaughtException", (err) => {
   console.log(`Error: ${err.message}`);
   console.log("Shutting down the server due to Uncaught Exception");
   process.exit(1);
+});
+
+export const instance = new Razorpay({
+  key_id: process.env.RAZORPAY_API_KEY,
+  key_secret: process.env.RAZORPAY_API_SECRET,
 });
 
 const port = process.env.PORT || 5000;
