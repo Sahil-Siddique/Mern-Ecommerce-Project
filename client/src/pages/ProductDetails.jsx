@@ -6,17 +6,17 @@ import Footer from '../components/Footer.jsx'
 import Rating from '../components/Rating.jsx'
 import {useDispatch, useSelector} from 'react-redux'
 import { useParams } from 'react-router-dom'
-import { getProductDeatails, removeErrors} from '../features/products/productSlice.js'
+import { createReview, getProductDeatails, removeErrors, removeSuccess} from '../features/products/productSlice.js'
 import { toast } from 'react-toastify';
 import Loader from '../components/Loader.jsx'
 import { addItemToCart, removeMessage } from '../features/cart/cartSlice.js'
 
 function ProductDetails() {
   const [userRating, setUserRating] = useState(0);
+  const [comment, setComment] = useState('');
   const [quantity, setQuantity] = useState(1);
-  const {loading, error, product} = useSelector((state)=>state.product);
-  const {loading: cartLoading, error: cartError, success, message, cartItems}= useSelector((state)=>state.cart);
-  console.log(cartItems)
+  const {loading, error, product, reviewSuccess, reviewLoading} = useSelector((state)=>state.product);
+  const {loading: cartLoading, error: cartError, success, message}= useSelector((state)=>state.cart);
   const dispatch = useDispatch()
   const {id} = useParams()
 
@@ -44,27 +44,8 @@ function ProductDetails() {
       toast.success(message, {position: "top-center", autoClose: 3000});
       dispatch(removeMessage())
     }
-  },[dispatch, success, message])
+  },[dispatch, success, message]) 
 
-  
-  if(loading){
-    return(
-      <>
-      <Navbar/>
-      <Loader />
-      <Footer />
-      </>
-    )
-  } 
-  if(error || !product){
-    return(
-      <>
-      <Navbar/>
-      <h1>Product not found</h1>
-      <Footer />
-      </>
-    )
-  } 
   const handleRatingChange = (newRating) => {
     setUserRating(newRating)
   }
@@ -91,7 +72,45 @@ function ProductDetails() {
   const addToCart = () => {
     dispatch(addItemToCart({id, quantity}))
   }
+
+  const handleReviewSubmit = (e) => {
+    e.preventDefault();
+    if(!userRating){
+      toast.error("Please select a rating", {position: "top-center", autoClose: 3000});
+      return;
+    }
+    dispatch( createReview({rating: userRating, comment, productId: id}) )
+  }
+
+  useEffect(()=>{
+    if(reviewSuccess){
+      toast.success("Review Submitted Succesfully", {position: "top-center", autoClose: 3000});
+      setUserRating(0);
+      setComment('');
+      dispatch(removeSuccess())
+      dispatch(getProductDeatails(id))
+    }
+  },[reviewSuccess, id, dispatch])
   
+  if(loading){
+    return(
+      <>
+      <Navbar/>
+      <Loader />
+      <Footer />
+      </>
+    )
+  } 
+  if(error || !product){
+    return(
+      <>
+      <Navbar/>
+      <h1>Product not found</h1>
+      <Footer />
+      </>
+    )
+  }
+
   return (
     <>
       <PageTitle title={`${product.name} - Details`}/>
@@ -126,12 +145,14 @@ function ProductDetails() {
 
               <button className="add-to-cart-btn" onClick={addToCart} disabled={cartLoading} >{cartLoading ? "Adding..." : "Add to Cart"}</button> 
             </>)}
-            <form className="review-form">
+
+            <form className="review-form" onSubmit={handleReviewSubmit}>
               <h3>Write a Review</h3>
               <Rating value={0} onRatingChange={handleRatingChange} disable={false}/>
-              <textarea className="review-input" placeholder="Write your review here"></textarea>
-              <button className="submit-review-btn">Submit Review</button>
+              <textarea className="review-input" placeholder="Write your review here" value={comment} onChange={(e) => setComment(e.target.value)} required></textarea>
+              <button className="submit-review-btn" disabled={reviewLoading}>{reviewLoading ? 'Submitting' : 'Submit Review'}</button>
             </form>
+
           </div>
         </div>
       </div>
