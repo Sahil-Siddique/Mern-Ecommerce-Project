@@ -9,14 +9,15 @@ import { useParams } from 'react-router-dom'
 import { createReview, getProductDeatails, removeErrors, removeSuccess} from '../features/products/productSlice.js'
 import { toast } from 'react-toastify';
 import Loader from '../components/Loader.jsx'
-import { addItemToCart, removeMessage } from '../features/cart/cartSlice.js'
+import { addItemToCart, removeMessage, removeErrors as removeCartErrors} from '../features/cart/cartSlice.js'
 
 function ProductDetails() {
+  const {loading, error, product, reviewSuccess, reviewLoading} = useSelector((state)=>state.product);
+  const {loading: cartLoading, error: cartError, success, message}= useSelector((state)=>state.cart);
   const [userRating, setUserRating] = useState(0);
   const [comment, setComment] = useState('');
   const [quantity, setQuantity] = useState(1);
-  const {loading, error, product, reviewSuccess, reviewLoading} = useSelector((state)=>state.product);
-  const {loading: cartLoading, error: cartError, success, message}= useSelector((state)=>state.cart);
+  const [selectedImage, setSelectedImage] = useState(null);
   const dispatch = useDispatch()
   const {id} = useParams()
 
@@ -36,6 +37,7 @@ function ProductDetails() {
     }
     if(cartError){
       toast.error(cartError.message, {position: "top-center", autoClose: 3000});
+      dispatch(removeCartErrors())
     }
   },[error, cartError, dispatch])
 
@@ -55,17 +57,15 @@ function ProductDetails() {
     }
     else{
       toast.error("Quantity cannot be less than 1", {position: "top-center", autoClose: 3000});
-      dispatch(removeErrors())
     }
   }
 
   const increaseQuantity = () => {
     if(quantity < product.stock){
-      setQuantity(quantity + 1)
+      setQuantity(prev => prev + 1)
     }
     else{
       toast.error("Cannot exceed available stock", {position: "top-center", autoClose: 3000});
-      dispatch(removeErrors())
     }
   } 
 
@@ -118,7 +118,10 @@ function ProductDetails() {
       <div className="product-details-container">
         <div className="product-detail-container">
           <div className="product-image-container">
-            <img src={product.image[0].url.replace('./', '/')} alt="Product title" className='product-detail-image' />
+            <img src={selectedImage ? selectedImage : product.image[0].url} alt={product.name} className='product-detail-image' />
+            {product.image.length>1 && (<div className="product-thumbnails">
+            {product.image.map((img, index)=>(<img src={img.url} alt={`Thumbnail ${index +1}`} className='thumbnail-image' key={index} onClick={() => setSelectedImage(img.url)}/>))}
+            </div>)}
           </div>
           <div className="product-info">
             <h2>Product Name</h2>
@@ -143,7 +146,8 @@ function ProductDetails() {
                 <button className="quantity-button" onClick={increaseQuantity} >+</button>
               </div>
 
-              <button className="add-to-cart-btn" onClick={addToCart} disabled={cartLoading} >{cartLoading ? "Adding..." : "Add to Cart"}</button> 
+              <button className="add-to-cart-btn" onClick={addToCart} disabled={cartLoading} >{cartLoading ? "Adding..." : "Add to Cart"}</button>
+               
             </>)}
 
             <form className="review-form" onSubmit={handleReviewSubmit}>
