@@ -2,12 +2,29 @@ import Product from '../models/productModel.js'
 import HandleError from '../utils/handleError.js'
 import handleAsyncError from '../middleware/handleAsyncError.js'
 import APIFunctionality from '../utils/apiFunctionality.js'
+import {v2 as cloudinary} from 'cloudinary'
 
 // create product
 export const createProduct = handleAsyncError(async (req, res, next) => {
-  // if (!req.body || Object.keys(req.body).length === 0) {
-  //   return next(new HandleError("Request body is empty", 400));
-  // }
+  let image = [];
+  if(typeof req.body.image === 'string'){
+    image.push(req.body.image)
+  }else{
+    image=req.body.image
+  }
+
+  const imageLinks = [];
+  for(let i=0; i<image.length; i++){
+    const result = await cloudinary.uploader.upload(image[i],{
+      folder: "products",
+    })
+    imageLinks.push({
+      public_id: result.public_id,
+      url: result.secure_url
+    })
+  }
+
+  req.body.image = imageLinks
   req.body.user = req.user.id
   const product = await Product.create(req.body)
   res.status(201).json({
@@ -54,15 +71,43 @@ export const getAllProduct = handleAsyncError(async (req, res, next) => {
 
 // update product
 export const updateProduct = handleAsyncError(async (req, res, next) => {
-  const product = await Product.findByIdAndUpdate(req.params.id, req.body, {
-    // returnDocument: 'after',
-    new: true,
-    runValidators: true,
-  })
-
+  let product = await Product.findById(req.params.id)
   if (!product) {
     return next(new HandleError('product not found', 500))
   }
+
+  let images = [];
+  if(typeof req.body.image === 'string')  {
+    images.push(req.body.image)
+  }
+  else if(Array.isArray(req.body.image)){
+    images = req.body.image
+  }
+
+  if(images.length > 0){
+    // Destroy old images
+    for(let i=0; i<product.image.length; i++){
+      await cloudinary.uploader.destroy(product.image[i].public_id)
+    }
+    // Upload new images
+    const imageLinks = [];
+    for(let i=0; i<images.length; i++){
+      const result = await cloudinary.uploader.upload(images[i],{
+        folder: "products",
+      })
+      imageLinks.push({
+        public_id: result.public_id,
+        url: result.secure_url
+      })
+    }
+    req.body.image = imageLinks;
+  }
+
+  product = await Product.findByIdAndUpdate( req.params.id, req.body, {
+    // new: true,
+    returnDocument: 'after',
+    runValidators: true,
+  })
 
   res.status(200).json({
     success: true,
@@ -76,6 +121,10 @@ export const deleteProduct = handleAsyncError(async (req, res, next) => {
   if (!product) {
     return next(new HandleError('product not found', 500))
   }
+  // Destroy old images
+  for(let i=0; i<product.image.length; i++){
+    await cloudinary.uploader.destroy(product.image[i].public_id)
+  }
   res.status(200).json({
     success: true,
     message: 'Product deleted successfully',
@@ -83,7 +132,7 @@ export const deleteProduct = handleAsyncError(async (req, res, next) => {
   })
 })
 
-// admin - Accesing single product
+// Accesing Product Details
 export const getSingleProduct = handleAsyncError(async (req, res, next) => {
   const product = await Product.findById(req.params.id)
   if (!product) {

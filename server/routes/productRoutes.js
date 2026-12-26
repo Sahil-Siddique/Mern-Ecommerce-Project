@@ -7,7 +7,7 @@ const router = express.Router();
 router.get("/products", getAllProduct)
 router.get("/admin/products", verifyUserAuth, roleBasedAccess("admin"), getAdminProducts)
 
-router.post("/admin/products", verifyUserAuth, roleBasedAccess("admin"), createProduct)
+router.post("/admin/product/create", verifyUserAuth, roleBasedAccess("admin"), createProduct)
 
 router.get("/product/:id", getSingleProduct)
 
