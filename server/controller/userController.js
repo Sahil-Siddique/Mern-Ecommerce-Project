@@ -235,29 +235,28 @@ export const getAllUser = handleAsyncError(async (req, res, next) => {
 
 // Admin- Get single users
 export const getSingleUser = handleAsyncError(async (req, res, next) => {
-  const users = await User.findById(req.params.id)
-  if (!users) {
+  const user = await User.findById(req.params.id)
+  if (!user) {
     return next(new HandleError('User not found', 404))
   }
   res.status(200).json({
     success: true,
-    users,
+    user,
   })
 })
 
 // admin - update user role
 export const updateUserRole = handleAsyncError(async (req, res, next) => {
-  const { role } = req.body
-  console.log(role)
   const user = await User.findByIdAndUpdate(
     req.params.id,
-    { role },
+    req.body,
     {
-      new: true,
+      // new: true,
+      returnDocument: 'after',
       runValidators: true,
     },
   )
-  if (!user) {
+  if(!user) {
     return next(new HandleError('User not found', 404))
   }
   res.status(200).json({
@@ -268,13 +267,19 @@ export const updateUserRole = handleAsyncError(async (req, res, next) => {
 
 //admin - delete user
 export const deleteUser = handleAsyncError(async (req, res, next) => {
-  const user = await User.findByIdAndDelete(req.params.id)
+  const user = await User.findById(req.params.id)
   if (!user) {
     return next(new HandleError('User not found', 404))
   }
+  // delete avatar in cloudinary
+  const imageId = user.avatar.public_id;
+  await cloudinary.uploader.destroy(imageId)
+  // delete user
+  await User.findByIdAndDelete(req.params.id)
+
   res.status(200).json({
     success: true,
     message: 'User deleted successfully',
-    user,
+    user
   })
 })
