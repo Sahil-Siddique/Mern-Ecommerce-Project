@@ -82,6 +82,35 @@ export const deleteUser = createAsyncThunk('admin/deleteUser', async (userId, { 
   }
 })
 
+// Fetch All Orders
+export const fetchAllOrders = createAsyncThunk('admin/fetchAllOrders', async (_, { rejectWithValue }) => {
+  try{
+    const {data} = await axios.get("/api/v1/admin/orders")
+    return data;
+  } catch (error) {
+    return rejectWithValue(error.response?.data || 'Failed to fetch Orders.')
+  }
+})
+
+// delete order
+export const deleteOrder = createAsyncThunk('admin/deleteOrder', async (orderId, { rejectWithValue }) => {
+  try{
+    const {data} = await axios.delete(`/api/v1/admin/order/${orderId}`)
+    return data;
+  } catch (error) {
+    return rejectWithValue(error.response?.data || 'Error while deleting Order.')
+  }
+})
+
+// update order status
+export const updateOrderStatus = createAsyncThunk('admin/updateOrderStatus', async ({orderId, status}, { rejectWithValue }) => {
+  try{
+    const {data} = await axios.put(`/api/v1/admin/order/${orderId}`, {status})
+    return data;
+  } catch (error) {
+    return rejectWithValue(error.response?.data || 'Faild to update order status')
+  }
+})
 
 const adminSlice = createSlice({
   name: 'admin',
@@ -95,6 +124,9 @@ const adminSlice = createSlice({
     users: [],
     user: {},
     message: null,
+    orders: [],
+    order: {},
+    totalAmount: 0,
   },
   reducers: {
     removeErrors: (state) => {
@@ -223,7 +255,49 @@ const adminSlice = createSlice({
         state.deleting[action.meta.arg] = false
         state.error = action.payload?.message || 'User deletion Failed.'
       }) 
-
+  
+    builder
+      .addCase(fetchAllOrders.pending, (state) => {
+        state.loading = true
+        state.error = null
+      })
+      .addCase(fetchAllOrders.fulfilled, (state, action) => {
+        state.loading = false
+        state.orders = action.payload.orders
+        state.totalAmount = action.payload.totalAmount
+      })
+      .addCase(fetchAllOrders.rejected, (state, action) => {
+        state.loading = false
+        state.error = action.payload?.message || 'Failed to fetch Orders'
+      })  
+    builder
+      .addCase(deleteOrder.pending, (state) => {
+        state.loading = true
+        state.error = null
+      })
+      .addCase(deleteOrder.fulfilled, (state, action) => {
+        state.loading = false
+        state.success = action.payload.success
+        state.message = action.payload.message
+      })
+      .addCase(deleteOrder.rejected, (state, action) => {
+        state.loading = false
+        state.error = action.payload?.message || 'Failed to delete Order'
+      })  
+    builder
+      .addCase(updateOrderStatus.pending, (state) => {
+        state.loading = true
+        state.error = null
+      })
+      .addCase(updateOrderStatus.fulfilled, (state, action) => {
+        state.loading = false
+        state.success = action.payload.success
+        state.order = action.payload.order
+      })
+      .addCase(updateOrderStatus.rejected, (state, action) => {
+        state.loading = false
+        state.error = action.payload?.message || 'Failed to update Order status'
+      })  
 
   },
 })

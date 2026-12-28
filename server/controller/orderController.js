@@ -1,6 +1,5 @@
 import Order from "../models/orderModel.js";
 import Product from "../models/productModel.js";
-import User from "../models/userModel.js";
 import HandleError from "../utils/handleError.js";
 import handleAsyncError from "../middleware/handleAsyncError.js";
 
@@ -63,7 +62,6 @@ export const getSingleOrder = handleAsyncError(async (req, res, next) => {
   });
 })
 
-
 // get All orders for admin
 export const getAdminOrders = handleAsyncError(async (req, res, next) => {
   const orders = await Order.find();
@@ -76,7 +74,6 @@ export const getAdminOrders = handleAsyncError(async (req, res, next) => {
   res.status(200).json({
     success: true,
     orders,
-    ordersCount: orders.length,
     totalAmount
   });
 })
@@ -92,7 +89,7 @@ export const updateOrderStatus = handleAsyncError(async (req, res, next) => {
   }
 
   await Promise.all(order.orderItems.map(async (item) => {
-      updateQuantity(item.product, item.quantity)
+    updateQuantity(item.product, item.quantity)
   }))
 
   order.orderStatus = req.body.status
@@ -110,6 +107,9 @@ export const updateOrderStatus = handleAsyncError(async (req, res, next) => {
 
 async function updateQuantity(productId, quantity){
   const product = await Product.findById(productId)
+  if(!product){
+    throw new Error("Product not found")
+  }
   product.stock -= quantity
   await product.save({ validateBeforeSave: false })
 }
