@@ -82,6 +82,7 @@ export const deleteUser = createAsyncThunk('admin/deleteUser', async (userId, { 
   }
 })
 
+
 // Fetch All Orders
 export const fetchAllOrders = createAsyncThunk('admin/fetchAllOrders', async (_, { rejectWithValue }) => {
   try{
@@ -112,6 +113,27 @@ export const updateOrderStatus = createAsyncThunk('admin/updateOrderStatus', asy
   }
 })
 
+
+// Fetch product reviews
+export const fetchProductReviews = createAsyncThunk('admin/fetchProductReviews', async (productId, { rejectWithValue }) => {
+  try{
+    const {data} = await axios.get(`/api/v1/admin/reviews?id=${productId}`)
+    return data;
+  } catch (error) {
+    return rejectWithValue(error.response?.data || 'Failed to fetch product reviews')
+  }
+})
+
+// delete product review
+export const deleteReview = createAsyncThunk('admin/deleteReview', async ({productId, reviewId}, { rejectWithValue }) => {
+  try{
+    const {data} = await axios.delete(`/api/v1/admin/reviews?productId=${productId}&reviewId=${reviewId}`)
+    return data;
+  } catch (error) {
+    return rejectWithValue(error.response?.data || 'Failed to delete product review')
+  }
+})
+
 const adminSlice = createSlice({
   name: 'admin',
   initialState: {
@@ -127,6 +149,7 @@ const adminSlice = createSlice({
     orders: [],
     order: {},
     totalAmount: 0,
+    reviews: [],
   },
   reducers: {
     removeErrors: (state) => {
@@ -298,6 +321,35 @@ const adminSlice = createSlice({
         state.loading = false
         state.error = action.payload?.message || 'Failed to update Order status'
       })  
+ 
+    builder
+      .addCase(fetchProductReviews.pending, (state) => {
+        state.loading = true
+        state.error = null
+      })
+      .addCase(fetchProductReviews.fulfilled, (state, action) => {
+        state.loading = false
+        state.reviews = action.payload.reviews
+      })
+      .addCase(fetchProductReviews.rejected, (state, action) => {
+        state.loading = false
+        state.error = action.payload?.message || 'Failed to fetch product reviews'
+      })
+    builder
+      .addCase(deleteReview.pending, (state) => {
+        state.loading = true
+        state.error = null
+      })
+      .addCase(deleteReview.fulfilled, (state, action) => {
+        state.loading = false
+        state.success = action.payload.success
+        state.message = action.payload.message
+        state.reviews = action.payload.reviews
+      })
+      .addCase(deleteReview.rejected, (state, action) => {
+        state.loading = false
+        state.error = action.payload?.message || 'Failed to delete product review'
+      })
 
   },
 })

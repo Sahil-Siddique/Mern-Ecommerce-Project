@@ -184,7 +184,7 @@ export const createProductReview = handleAsyncError(async (req, res, next) => {
 
 // Getting reviews of a product
 export const getReviews = handleAsyncError(async (req, res, next) => {
-  const product = await Product.findById(req.query.productId)
+  const product = await Product.findById(req.query.id)
   if(!product) {
     return next(new HandleError('Product not found', 404))
   }
@@ -236,7 +236,10 @@ export const delReviewByAdmin = handleAsyncError(async (req, res, next) => {
   }
 
   const reviews = product.reviews.filter(review => review._id.toString() !== req.query.reviewId)
-
+  if(reviews.length===product.reviews.length){
+    return next(new HandleError('Review not found', 404))
+  }
+  
   let sum = 0;
   reviews.forEach((review) => {
    sum += review.rating
@@ -249,6 +252,7 @@ export const delReviewByAdmin = handleAsyncError(async (req, res, next) => {
   await product.save({ validateBeforeSave: false })
   res.status(200).json({
     success: true,
+    message: "Review Deleted Successfully",
     reviews: product.reviews
   })
 })

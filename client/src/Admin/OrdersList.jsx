@@ -38,7 +38,7 @@ function OrdersList() {
     }
   },[success, error, dispatch])
 
-  if(orders && orders.length===0){
+  if(!orders || orders.length===0){
     return(
       <>
       <PageTitle title="All Orders" />
