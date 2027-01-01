@@ -21,6 +21,15 @@ import Payment from './cart/Payment.jsx'
 import PaymentSuccess from './cart/PaymentSuccess.jsx'
 import MyOrders from './Orders/MyOrders.jsx'
 import OrderDetails from './Orders/OrderDetails.jsx'
+import Dashboard from './Admin/Dashboard.jsx'
+import ProductsList from './Admin/ProductsList.jsx'
+import CreateProduct from './Admin/CreateProduct.jsx'
+import UpdateProduct from './Admin/UpdateProduct.jsx'
+import UserList from './Admin/UserList.jsx'
+import UpdateRole from './Admin/UpdateRole.jsx'
+import OrdersList from './Admin/OrdersList.jsx'
+import UpdateOrder from './Admin/UpdateOrder.jsx'
+import ReviewsList from './Admin/ReviewsList.jsx'
 
 function App() {
   const {isAuthenticated, user} = useSelector((state) => state.user);
@@ -57,6 +66,16 @@ function App() {
         <Route path="/orders/user"  element={<ProtectedRoute element={<MyOrders />} />} />
         <Route path="/order/:orderId"  element={<ProtectedRoute element={<OrderDetails />} />} />
 
+        {/* Admin Routes */}
+        <Route path="/admin/dashboard"  element={<ProtectedRoute element={<Dashboard />} adminOnly={true}/>} />
+        <Route path="/admin/products"  element={<ProtectedRoute element={<ProductsList />} adminOnly={true}/>} />
+        <Route path="/admin/product/create"  element={<ProtectedRoute element={<CreateProduct />} adminOnly={true}/>} />
+        <Route path="/admin/product/:updateId"  element={<ProtectedRoute element={<UpdateProduct />} adminOnly={true}/>} />
+        <Route path="/admin/users"  element={<ProtectedRoute element={<UserList />} adminOnly={true}/>} />
+        <Route path="/admin/user/:userId"  element={<ProtectedRoute element={<UpdateRole />} adminOnly={true}/>} />
+        <Route path="/admin/Orders"  element={<ProtectedRoute element={<OrdersList />} adminOnly={true}/>} />
+        <Route path="/admin/Order/:orderId"  element={<ProtectedRoute element={<UpdateOrder />} adminOnly={true}/>} />
+        <Route path="/admin/reviews"  element={<ProtectedRoute element={<ReviewsList />} adminOnly={true}/>} />
       </Routes>
       {isAuthenticated && <UserDashboard user={user} />}
     </Router>

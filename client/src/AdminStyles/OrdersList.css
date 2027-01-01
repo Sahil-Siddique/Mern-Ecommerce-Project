@@ -79,8 +79,16 @@
   .delete-icon:hover {
     background-color: rgba(220, 53, 69, 0.1);
     color: #f3253a;
+  } 
+
+  .no-orders-container {
+    margin-top: 70px;
+    min-height: 70vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
   }
-  
 
   @media (max-width: 768px) {
     .ordersList-table {

@@ -88,15 +88,13 @@ const productSlice = createSlice({
       .addCase(getProductDeatails.pending, (state) => {
         state.loading = true
         state.error = null
+        state.product = null
       })
       .addCase(getProductDeatails.fulfilled, (state, action) => {
         console.log('Fulfilled action payload', action.payload)
         state.loading = false
         state.error = null
         state.product = action.payload.product
-        state.productCount = action.payload.productCount
-        state.resultPerPage = action.payload.resultPerPage
-        state.totalPages = action.payload.totalPages
       })
       .addCase(getProductDeatails.rejected, (state, action) => {
         console.log('Rejected action payload', action.payload)
